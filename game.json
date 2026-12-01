@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Alien Wave",
+  "description": "Blast a marching fleet of colourful aliens before it lands. Hide behind crumbling shields and shoot the bonus saucer. Free arcade shooter in your browser.",
+  "about": "Alien Wave is a classic fixed shooter set against a glowing purple nebula. Forty-five aliens in five rows march across the sky, stepping sideways and dropping lower every time they reach the edge, all to the beat of a heavy drum. You command a single laser cannon at the bottom of the screen, and your job is to shoot every last one of them before they reach the ground.\n\nThe aliens fight back by dropping zig-zag bombs, so four green shields stand between you and them. The shields protect you, but every hit, yours or theirs, chips pieces away. The fewer aliens remain, the faster the survivors march, and the last one moves frighteningly fast. Now and then a flying saucer crosses the top of the screen: hit it for a mystery bonus.\n\nEach cleared wave brings a new fleet that starts a little lower and fires a little more. You have three cannons; lose them all, or let the aliens land, and the invasion is complete.",
+  "howToPlay": "Move the cannon left and right and fire upwards. On touch screens, hold your finger where you want the cannon to go and it fires automatically. Destroy all aliens to clear the wave, avoid their bombs and use the shields for cover.",
+  "controls": [
+    {
+      "input": "← / → (A / D)",
+      "action": "Move the cannon"
+    },
+    {
+      "input": "Space",
+      "action": "Fire"
+    },
+    {
+      "input": "Touch / Click and hold",
+      "action": "Move and fire"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Clear whole columns at the edges to slow the fleet's descent.",
+    "Shoot through your own shields only when you must: they do not grow back.",
+    "Top-row aliens are worth the most points.",
+    "Keep moving: standing still makes you an easy target."
+  ],
+  "faq": [
+    {
+      "question": "Is Alien Wave free to play?",
+      "answer": "Yes. Alien Wave is free and runs in your browser, with no download or account."
+    },
+    {
+      "question": "How many shots can I fire?",
+      "answer": "Up to two shots can be on screen at the same time, so make them count."
+    },
+    {
+      "question": "How much is the flying saucer worth?",
+      "answer": "A mystery bonus of 50, 100, 150 or 300 points."
+    }
+  ],
+  "category": "Arcade",
+  "tags": [
+    "alien wave",
+    "space shooter",
+    "aliens",
+    "arcade",
+    "retro"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}
