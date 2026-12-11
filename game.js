@@ -1,7 +1,7 @@
 // ================================================================
 //  ALIEN WAVE — PewPlay
 //  @bg #120b2e
-//  @accent #ff5f8f
+//  @accent #7c5cfc
 //  Una flotta aliena scende a zig-zag: abbattila prima che tocchi
 //  terra. Scudi che si sgretolano, disco volante bonus, ondate.
 // ================================================================
@@ -169,9 +169,10 @@
       const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * PP.dpr)); c.height = Math.max(1, Math.round(H * PP.dpr));
       const x = c.getContext('2d'); x.scale(PP.dpr, PP.dpr);
       // bande di colore piatte invece del gradiente
-      const bands = ['#120b2e', '#1a1040', '#24124f', '#30145a', '#3f1761'];
       const hz = gy(560);
-      bands.forEach((b, i) => { x.fillStyle = b; x.fillRect(0, (hz * i) / bands.length, W, hz / bands.length + 1); });
+      const g = x.createLinearGradient(0, 0, 0, hz);
+      g.addColorStop(0, '#0a0a0f'); g.addColorStop(0.55, '#16112e'); g.addColorStop(1, '#2a1650');
+      x.fillStyle = g; x.fillRect(0, 0, W, hz);
       // sole basso a righe
       const sr = 150 * geo.s, sx = W / 2, sy = hz + 10 * geo.s;
       x.save(); x.beginPath(); x.rect(0, 0, W, hz); x.clip();
@@ -179,12 +180,12 @@
       for (let i = 0; i < 4; i++) { x.fillStyle = sunCols[i]; x.beginPath(); x.rect(sx - sr, sy - sr + (i * sr) / 4, sr * 2, sr / 4 - (i ? i * 2.5 * geo.s : 0)); x.save(); x.clip(); x.beginPath(); x.arc(sx, sy, sr, 0, 7); x.fill(); x.restore(); }
       x.restore();
       // montagne
-      x.fillStyle = '#1b0f3d'; x.beginPath(); x.moveTo(0, hz);
+      x.fillStyle = '#150f2c'; x.beginPath(); x.moveTo(0, hz);
       for (let i = 0; i <= 12; i++) x.lineTo((W * i) / 12, hz - (i % 2 ? 28 : 8 + (i % 3) * 10) * geo.s);
       x.lineTo(W, hz); x.closePath(); x.fill();
-      x.fillStyle = INK; x.fillRect(0, hz, W, H - hz);
+      x.fillStyle = '#0d0a1c'; x.fillRect(0, hz, W, H - hz);
       // griglia del pavimento
-      x.strokeStyle = 'rgba(255,95,143,.35)'; x.lineWidth = 1;
+      x.strokeStyle = 'rgba(124,92,252,.28)'; x.lineWidth = 1;
       for (let i = 1; i < 7; i++) { const yy = hz + Math.pow(i / 7, 1.8) * (H - hz); x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke(); }
       for (let i = -8; i <= 8; i++) { x.beginPath(); x.moveTo(W / 2 + i * 30 * geo.s, hz); x.lineTo(W / 2 + i * 140 * geo.s, H); x.stroke(); }
       // stelle fisse
@@ -200,7 +201,7 @@
     sky(ctx, W, H);
     const s = geo.s;
     // linea di terra
-    ctx.fillStyle = '#ff5f8f'; ctx.fillRect(gx(0), gy(617), VW * s, 3 * s);
+    ctx.fillStyle = '#7c5cfc'; ctx.fillRect(gx(0), gy(617), VW * s, 2 * s);
     // scudi a mattoncini
     for (const sh of shields) for (const c of sh) if (c.hp > 0) { ctx.fillStyle = c.hp > 1 ? '#9d8bff' : '#5c4bb8'; ctx.fillRect(gx(c.x), gy(c.y), 4 * s + 0.5, 4 * s + 0.5); }
     for (const a of aliens) if (a.alive) alien(ctx, gx(a.x), gy(a.y), a.r, beat % 2, s);
@@ -218,11 +219,8 @@
     }
     if (!(hitT > 0 && Math.sin(PP.time * 30) > 0)) cannon(ctx, gx(player.x), gy(600), s);
     PP.drawFx();
-    const mono = PP.FONT;
-    PP.FONT = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
-    PP.text(String(score).padStart(5, '0'), 14, 26, 24, '#ffcf5a', 'left', 800);
-    PP.text(`WAVE ${wave}  HI ${String(Math.max(store.get('best', 0), score)).padStart(5, '0')}`, 14, 48, 12, 'rgba(255,255,255,.75)', 'left', 700);
-    PP.FONT = mono;
+    PP.text(`${score}`, 14, 26, 22, '#f2f2f7', 'left', 800);
+    PP.text(`Wave ${wave} · Best ${Math.max(store.get('best', 0), score)}`, 14, 47, 11.5, '#a1a1b3', 'left', 600);
     for (let k = 0; k < lives; k++) cannon(ctx, PP.W - 140 - k * 30, 30, 0.6);
   }
 
