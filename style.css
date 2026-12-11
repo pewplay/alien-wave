@@ -284,3 +284,30 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .overlay-content.enter, .overlay-content.enter > *, .menu-icon, .record-badge { animation: none; }
 }
+
+/* ── ALIEN WAVE: tema "tramonto arcade" ─────────── */
+:root { --icon-bg: #2a1658; --icon-fg: #ffcf5a; }
+.icon-btn { border: 2px solid #120b2e; box-shadow: 0 3px 0 #ff5f8f; border-radius: 10px; }
+.overlay { background: rgba(18, 11, 46, 0.72); }
+.overlay-content {
+  background: #1d1046;
+  border: 3px solid #120b2e;
+  border-radius: 14px;
+  box-shadow: 0 6px 0 #ff5f8f, 0 0 0 6px #2a1658, 0 30px 60px rgba(0, 0, 0, 0.5);
+}
+.overlay-content h1 {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  background: linear-gradient(180deg, #ffcf5a 0 45%, #ff8650 45% 70%, #ff5f8f 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.menu-eyebrow, .stat-label, .score-label, .choice-label { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #ffcf5a; }
+.stat { background: #120b2e; border-color: #3b2380; border-radius: 8px; }
+.score-value { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #ffcf5a; }
+.btn { border-radius: 10px; border: 2px solid #120b2e; background: #2f1a66; }
+.btn.primary { background: #ff5f8f; color: #120b2e; box-shadow: 0 4px 0 #120b2e; text-transform: uppercase; letter-spacing: 1px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.kind-main .btn.primary { border-radius: 10px; }
+kbd { background: #120b2e; border-color: #3b2380; color: #ffcf5a; }

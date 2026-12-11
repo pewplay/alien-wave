@@ -2,7 +2,7 @@
 
 ▶ **[Play Alien Wave on PewPlay](https://www.pewplay.com/alien-wave/)** — free, in your browser, no download.
 
-Blast a marching fleet of colourful aliens before it lands. Hide behind crumbling shields and shoot the bonus saucer. Free arcade shooter in your browser.
+Blast a marching fleet of one-eyed aliens before it lands. Hide behind crumbling shields and shoot the bonus saucer. Free retro arcade shooter.
 
 ## How to play
 
@@ -23,7 +23,3 @@ No build step: open `index.html` in a browser, or serve the folder with any stat
 
 Made by [PewPlay](https://www.pewplay.com). Code under [MIT](LICENSE), artwork, sounds and texts under [CC BY 4.0](LICENSE-ASSETS).
 You can reuse it, also commercially, as long as you credit PewPlay: see [CREDITS.md](CREDITS.md).
-
-## Notes
-
-Blast a marching fleet of colourful aliens before it lands. Hide behind crumbling shields and shoot the bonus saucer. Free arcade shooter in your browser.

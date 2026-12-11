@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Alien Wave",
-  "description": "Blast a marching fleet of colourful aliens before it lands. Hide behind crumbling shields and shoot the bonus saucer. Free arcade shooter in your browser.",
-  "about": "Alien Wave is a classic fixed shooter set against a glowing purple nebula. Forty-five aliens in five rows march across the sky, stepping sideways and dropping lower every time they reach the edge, all to the beat of a heavy drum. You command a single laser cannon at the bottom of the screen, and your job is to shoot every last one of them before they reach the ground.\n\nThe aliens fight back by dropping zig-zag bombs, so four green shields stand between you and them. The shields protect you, but every hit, yours or theirs, chips pieces away. The fewer aliens remain, the faster the survivors march, and the last one moves frighteningly fast. Now and then a flying saucer crosses the top of the screen: hit it for a mystery bonus.\n\nEach cleared wave brings a new fleet that starts a little lower and fires a little more. You have three cannons; lose them all, or let the aliens land, and the invasion is complete.",
+  "description": "Blast a marching fleet of one-eyed aliens before it lands. Hide behind crumbling shields and shoot the bonus saucer. Free retro arcade shooter.",
+  "about": "Alien Wave is a classic fixed shooter played out against a striped retro sunset. Forty-five one-eyed aliens — antenna orbs, square crabs and dome jellies — march across the sky in five rows, stepping sideways and dropping lower each time they reach the edge, to the beat of a heavy drum. You command a single mint-green cannon on the neon grid below, and your job is to shoot every last one of them before they reach the ground.\n\nThe aliens fight back with spinning bombs, so four brick shields stand between you and the fleet. They protect you, but every hit, yours or theirs, chips bricks away. The fewer aliens remain, the faster the survivors march, and the last one moves frighteningly fast. Now and then a pink saucer crosses the top of the screen: hit it for a mystery bonus.\n\nEach cleared wave brings a new fleet that starts a little lower and fires a little more. You have three cannons; lose them all, or let the aliens land, and the invasion is complete. Your high score is saved in your browser.",
   "howToPlay": "Move the cannon left and right and fire upwards. On touch screens, hold your finger where you want the cannon to go and it fires automatically. Destroy all aliens to clear the wave, avoid their bombs and use the shields for cover.",
   "controls": [
     {
@@ -55,9 +55,10 @@
   "orientation": "any",
   "cover": "cover.jpg",
   "screenshots": [
-    "screenshots/1.jpg",
-    "screenshots/2.jpg",
-    "screenshots/3.jpg"
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png",
+    "screenshots/4.png"
   ],
   "added": "2026-12-01",
   "draft": false
