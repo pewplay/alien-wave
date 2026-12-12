@@ -3,7 +3,7 @@
   "title": "Alien Wave",
   "description": "Shoot down a marching fleet of one-eyed aliens before it lands. Hide behind shields, hit the bonus saucer. Free retro arcade shooter.",
   "about": "Alien Wave is a classic fixed shooter set against a low striped sunset. Forty-five one-eyed aliens — antenna orbs, square crabs and dome jellies — march across the sky in five rows, stepping sideways and dropping lower each time they reach the edge, to the beat of a heavy drum. You command a mint-green cannon on the ground below, and your job is to shoot every last one of them before they land.\n\nThe aliens fight back with spinning bombs, so four brick shields stand between you and the fleet. They protect you, but every hit, yours or theirs, chips bricks away. The fewer aliens remain, the faster the survivors march. Now and then a pink saucer crosses the top of the screen: hit it for a mystery bonus.\n\nPlay Classic with three cannons on Easy, Normal or Hard, or try Last stand: a single cannon, a fleet that starts lower and fires more, and double points for every hit. Each cleared wave brings a new fleet that starts a little lower. The game follows the light or dark theme of the site, and your best score for each mode is saved in your browser.",
-  "howToPlay": "Choose Classic (three cannons, Easy, Normal or Hard) or Last stand (one cannon, double points). Move the cannon left and right and fire upwards; on touch screens, hold your finger where you want the cannon to go and it fires automatically. Destroy every alien to clear the wave, dodge their bombs and use the shields for cover.",
+  "howToPlay": "Choose Classic (three cannons, Easy, Normal or Hard) or Last stand (one cannon, double points). Move the cannon left and right and fire upwards; on phones and tablets use the ◀ ▶ and FIRE buttons next to the battlefield (or hold your finger where the cannon should go and it fires by itself). Destroy every alien to clear the wave, dodge their bombs and use the shields for cover.",
   "controls": [
     {
       "input": "← / → (A / D)",
@@ -14,8 +14,12 @@
       "action": "Fire"
     },
     {
-      "input": "Touch / Click and hold",
-      "action": "Move and fire"
+      "input": "◀ ▶ and FIRE buttons",
+      "action": "Move and fire on phones and tablets (press both together)"
+    },
+    {
+      "input": "Click and hold",
+      "action": "Move the cannon to the pointer and fire"
     },
     {
       "input": "Esc / P",

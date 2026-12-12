@@ -29,11 +29,13 @@
       sky: ['#0d0b1f', '#16112f', '#221a4d'], sun: ['#ffcf5a', '#ffab4c', '#ff8650', '#ff5f6b'],
       hills: '#171233', ground: '#110d26', lines: 'rgba(157,139,255,.16)', star: 'rgba(255,255,255,.55)',
       edge: '#6a4af0', shield: '#9d8bff', shieldLow: '#5c4bb8', bullet: '#ffffff', text: '#f2f2f7', muted: '#a1a1b3',
+      btn: '#1d1838', btnLine: '#3a3266',
     },
     light: {
       sky: ['#f1effa', '#e8e4f7', '#ddd6f3'], sun: ['#ffc24d', '#ffa043', '#ff8048', '#f2606a'],
       hills: '#c8bfe9', ground: '#e9e6f4', lines: 'rgba(106,74,240,.14)', star: null,
       edge: '#6a4af0', shield: '#6a4af0', shieldLow: '#a99cf0', bullet: '#161622', text: '#161622', muted: '#5f5f73',
+      btn: '#ffffff', btnLine: '#d6d0ee',
     },
   };
   let COL = THEMES.dark;
@@ -89,9 +91,11 @@
     const sp = 260;
     if (PP.keys.ArrowLeft || PP.keys.KeyA) player.x -= sp * dt;
     if (PP.keys.ArrowRight || PP.keys.KeyD) player.x += sp * dt;
+    if (holdBtn.left) player.x -= sp * dt;
+    if (holdBtn.right) player.x += sp * dt;
     if (aimX !== null) player.x += clamp(aimX - player.x, -sp * 1.4 * dt, sp * 1.4 * dt);
     player.x = clamp(player.x, 24, VW - 24);
-    if (PP.keys.Space || holdFire) fire();
+    if (PP.keys.Space || holdFire || holdBtn.fire) fire();
     // la flotta: più veloce quando restano pochi alieni
     const left = alive();
     const interval = Math.max(0.05, (0.75 * (left.length / (ROWS * COLS)) + 0.05 - (wave - 1) * 0.04) * D.step);
@@ -159,7 +163,47 @@
 
   // ── DISEGNO (stile piatto "tramonto arcade": niente bagliori, contorni scuri) ──
   const INK = '#120b2e';
-  function layout() { const W = PP.W, H = PP.H, s = Math.min(W / VW, (H - 10) / VH); geo = { W, H, s, x0: (W - VW * s) / 2, y0: (H - VH * s) / 2 + 5 }; }
+  // Sul touch: pulsanti ◀ ▶ e FIRE disegnati in uno spazio riservato (mai sopra il campo).
+  // Si sceglie la disposizione che lascia il campo più grande: tutti sotto (◀ ▶ a sinistra,
+  // FIRE a destra) oppure ai lati (◀ ▶ affiancati in basso a sinistra, FIRE in basso a destra).
+  let touchUI = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  let ctrls = [];
+  function layout() {
+    const W = PP.W, H = PP.H;
+    const full = { x: 0, y: 0, w: W, h: H };
+    const cands = [];
+    if (!touchUI || PP.state === 'menu') cands.push({ A: full, c: [] });
+    else {
+      const r = clamp(Math.round(Math.min(W, H) * 0.1), 30, 40), fr = Math.round(r * 1.35);
+      const bh = 2 * fr + 24, y = H - 12 - fr;
+      cands.push({ A: { x: 0, y: 0, w: W, h: H - bh }, c: [
+        { k: 'left', x: 16 + r, y, r }, { k: 'right', x: 16 + 3 * r + 14, y, r }, { k: 'fire', x: W - 16 - fr, y, r: fr }] });
+      const lw = 4 * r + 46, rw = 2 * fr + 28;
+      cands.push({ A: { x: lw, y: 0, w: W - lw - rw, h: H }, c: [
+        { k: 'left', x: 16 + r, y: H - 16 - r, r }, { k: 'right', x: 16 + 3 * r + 14, y: H - 16 - r, r }, { k: 'fire', x: W - rw / 2, y: H - 16 - fr, r: fr }] });
+    }
+    const fit = A => Math.min(A.w / VW, (A.h - 10) / VH);
+    let best = cands[0];
+    for (const c of cands) if (fit(c.A) > fit(best.A) + 0.001) best = c;
+    const A = best.A, sc = fit(A);
+    geo = { W, H, s: sc, x0: A.x + (A.w - VW * sc) / 2, y0: A.y + (A.h - VH * sc) / 2 + 5 };
+    ctrls = best.c;
+  }
+  function drawCtrls(ctx) {
+    if (PP.state !== 'playing' && fingers.size) { fingers.clear(); syncBtns(); }   // pausa: niente pulsanti rimasti premuti
+    if (!touchUI || PP.state !== 'playing') return;
+    for (const b of ctrls) {
+      const on = b.k === 'fire' ? holdBtn.fire : holdBtn[b.k];
+      PP.circle(b.x, b.y, b.r, on ? COL.edge : COL.btn);
+      ctx.lineWidth = 2; ctx.strokeStyle = COL.btnLine; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = on ? '#ffffff' : COL.text;
+      if (b.k === 'fire') PP.text('FIRE', b.x, b.y + 1, Math.round(b.r * 0.36), on ? '#ffffff' : COL.text, 'center', 800);
+      else {
+        const d = b.k === 'left' ? -1 : 1, a = b.r * 0.36;
+        ctx.beginPath(); ctx.moveTo(b.x + d * a, b.y); ctx.lineTo(b.x - d * a * 0.7, b.y - a); ctx.lineTo(b.x - d * a * 0.7, b.y + a); ctx.closePath(); ctx.fill();
+      }
+    }
+  }
   const gx = x => geo.x0 + x * geo.s, gy = y => geo.y0 + y * geo.s;
 
   function outline(ctx, w) { ctx.lineWidth = w; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke(); }
@@ -256,12 +300,32 @@
     PP.text(`${score}`, 14, 26, 22, COL.text, 'left', 800);
     PP.text(`Wave ${wave} · Best ${Math.max(bestOf(modeKey()), score)}`, 14, 47, 12, COL.muted, 'left', 600);
     for (let k = 0; k < lives; k++) cannon(ctx, PP.W - 128 - k * 30, 30, 0.6);
+    drawCtrls(ctx);
   }
 
   let aimX = null, holdFire = false, auto = false;
-  function pointerDown(p) { aimX = (p.x - geo.x0) / geo.s; holdFire = true; }
-  function pointerMove(p) { if (holdFire || p.type === 'mouse') aimX = (p.x - geo.x0) / geo.s; }
-  function pointerUp() { holdFire = false; if (PP.game && 'ontouchstart' in window) aimX = null; }
+  // pulsanti a schermo: ogni dito tiene premuto il suo pulsante (anche due insieme: muovi e spara)
+  const holdBtn = { left: false, right: false, fire: false };
+  const fingers = new Map();               // pointerId → pulsante
+  function syncBtns() {
+    holdBtn.left = holdBtn.right = holdBtn.fire = false;
+    for (const k of fingers.values()) holdBtn[k] = true;
+  }
+  function btnAt(p) { return ctrls.find(b => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + 10); }
+  function pointerDown(p) {
+    if (p.type === 'touch' && !touchUI) { touchUI = true; layout(); }
+    const b = touchUI ? btnAt(p) : null;
+    if (b) { fingers.set(p.id, b.k); syncBtns(); aimX = null; return; }
+    aimX = (p.x - geo.x0) / geo.s; holdFire = true;
+  }
+  function pointerMove(p) {
+    if (fingers.has(p.id)) { const b = btnAt(p); if (b && b.k !== 'fire' && fingers.get(p.id) !== 'fire') { fingers.set(p.id, b.k); syncBtns(); } return; }
+    if (holdFire || p.type === 'mouse') aimX = (p.x - geo.x0) / geo.s;
+  }
+  function pointerUp(p) {
+    if (p && fingers.has(p.id)) { fingers.delete(p.id); syncBtns(); return; }
+    holdFire = false; if (PP.game && 'ontouchstart' in window) aimX = null;
+  }
   function keyDown(code) { if (code.startsWith('Arrow')) aimX = null; }
   const _start = start;
 
@@ -294,7 +358,7 @@
     lastOpts: { mode: 'classic' },
     menu: paintMenu,
     pauseText: () => `${modeName()}\nWave ${wave} · ${score.toLocaleString('en-US')} points`,
-    start(opts) { if (opts && opts.mode) { mode = opts.mode; game.lastOpts = opts; } auto = false; aimX = null; holdFire = false; _start(); },
+    start(opts) { if (opts && opts.mode) { mode = opts.mode; game.lastOpts = opts; } auto = false; aimX = null; holdFire = false; fingers.clear(); syncBtns(); _start(); layout(); },
     update, draw, pointerDown, pointerMove, pointerUp, keyDown, demo,
   };
   PP.run(game);

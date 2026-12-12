@@ -6,13 +6,14 @@ Shoot down a marching fleet of one-eyed aliens before it lands. Hide behind shie
 
 ## How to play
 
-Choose Classic (three cannons, Easy, Normal or Hard) or Last stand (one cannon, double points). Move the cannon left and right and fire upwards. On touch screens, hold your finger where you want the cannon to go and it fires automatically. Destroy all aliens to clear the wave, avoid their bombs and use the shields for cover.
+Choose Classic (three cannons, Easy, Normal or Hard) or Last stand (one cannon, double points). Move the cannon left and right and fire upwards; on phones and tablets use the ◀ ▶ and FIRE buttons next to the battlefield (or hold your finger where the cannon should go and it fires by itself). Destroy every alien to clear the wave, dodge their bombs and use the shields for cover.
 
 | Input | Action |
 |---|---|
 | ← / → (A / D) | Move the cannon |
 | Space | Fire |
-| Touch / Click and hold | Move and fire |
+| ◀ ▶ and FIRE buttons | Move and fire on phones and tablets (press both together) |
+| Click and hold | Move the cannon to the pointer and fire |
 | Esc / P | Pause |
 
 ## Run it locally
