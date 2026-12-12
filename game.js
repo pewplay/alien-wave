@@ -170,7 +170,8 @@
   let ctrls = [];
   // margini dal bordo: il campo e la scritta non toccano il bordo; i pulsanti stanno più dentro,
   // lontani dagli angoli arrotondati e dalla barra dei gesti; in più la zona sicura del telefono.
-  const EDGE = 16, CTRL_SIDE = 24, CTRL_BOTTOM = 26, GAP = 12;
+  // HEAD_X: la barra in alto sta a 24 px dai lati (negli angoli arrotondati 16 px non bastano)
+  const EDGE = 16, CTRL_SIDE = 24, CTRL_BOTTOM = 26, GAP = 12, HEAD_X = 24;
   let SAFE = { t: 0, r: 0, b: 0, l: 0 }, safeKey = '';
   function readSafe() {
     const key = PP.W + 'x' + PP.H;
@@ -316,10 +317,10 @@
     }
     if (!(hitT > 0 && Math.sin(PP.time * 30) > 0)) cannon(ctx, gx(player.x), gy(600), s);
     PP.drawFx();
-    const hx = SAFE.l + EDGE, hy = SAFE.t + 8;
+    const hx = SAFE.l + HEAD_X, hy = SAFE.t + 10;     // barra in alto lontana dagli angoli arrotondati
     PP.text(`${score}`, hx, hy + 26, 22, COL.text, 'left', 800);
     PP.text(`Wave ${wave} · Best ${Math.max(bestOf(modeKey()), score)}`, hx, hy + 47, 12, COL.muted, 'left', 600);
-    for (let k = 0; k < lives; k++) cannon(ctx, PP.W - SAFE.r - 132 - k * 30, hy + 26, 0.6);
+    for (let k = 0; k < lives; k++) cannon(ctx, PP.W - SAFE.r - 142 - k * 30, hy + 24, 0.6);
     drawCtrls(ctx);
   }
 
