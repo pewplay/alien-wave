@@ -1,7 +1,5 @@
 // ================================================================
 //  ALIEN WAVE — PewPlay
-//  @bg #120b2e
-//  @accent #7c5cfc
 //  Una flotta aliena scende a zig-zag: abbattila prima che tocchi
 //  terra. Scudi che si sgretolano, disco volante bonus, ondate.
 // ================================================================
@@ -10,17 +8,50 @@
   const { clamp, sfx, store, lerp, rand } = PP;
 
   const GAME_ID = 'alien-wave';
+  PP.id = GAME_ID;   // prefisso dei salvataggi già prima di PP.run
   const VW = 480, VH = 640;
   const ROWS = 5, COLS = 9;
   const KIND_COL = ['#ff4fa3', '#ffb000', '#ffb000', '#3ad6ff', '#3ad6ff'];
   const KIND_PTS = [40, 30, 20, 20, 10];
 
-  let aliens, dir, stepT, player, bullets, bombs, shields, ufo, wave, score, lives, over, hitT, stars, fireCd, beat;
+  // livelli: passo della flotta, probabilità e velocità delle bombe
+  const LEVELS = ['Easy', 'Normal', 'Hard'];
+  const DIFF = [
+    { step: 1.25, bomb: -0.12, bombV: 0.85 },
+    { step: 1, bomb: 0, bombV: 1 },
+    { step: 0.85, bomb: 0.08, bombV: 1.12 },
+  ];
+  const LAST = { step: 0.95, bomb: 0.1, bombV: 1.05 };
+
+  // colori che cambiano con il tema del sito (chiaro / scuro)
+  const THEMES = {
+    dark: {
+      sky: ['#0d0b1f', '#16112f', '#221a4d'], sun: ['#ffcf5a', '#ffab4c', '#ff8650', '#ff5f6b'],
+      hills: '#171233', ground: '#110d26', lines: 'rgba(157,139,255,.16)', star: 'rgba(255,255,255,.55)',
+      edge: '#6a4af0', shield: '#9d8bff', shieldLow: '#5c4bb8', bullet: '#ffffff', text: '#f2f2f7', muted: '#a1a1b3',
+    },
+    light: {
+      sky: ['#f1effa', '#e8e4f7', '#ddd6f3'], sun: ['#ffc24d', '#ffa043', '#ff8048', '#f2606a'],
+      hills: '#c8bfe9', ground: '#e9e6f4', lines: 'rgba(106,74,240,.14)', star: null,
+      edge: '#6a4af0', shield: '#6a4af0', shieldLow: '#a99cf0', bullet: '#161622', text: '#161622', muted: '#5f5f73',
+    },
+  };
+  let COL = THEMES.dark;
+  function applyTheme() {
+    const t = (window.PewPlayTheme && window.PewPlayTheme.get()) || 'dark';
+    COL = THEMES[t] || THEMES.dark;
+    skyCache = null;
+  }
+
+  let aliens, dir, stepT, player, bullets, bombs, shields, ufo, wave, score, lives, over, hitT, fireCd, beat, landed;
   let geo = {};
+  let level = clamp(store.get('level', 1), 0, 2), mode = 'classic', D = DIFF[level];
+  const modeKey = () => (mode === 'last' ? 'last' : 'c' + level);
+  const bestOf = k => store.get('best-' + k, k === 'c1' ? store.get('best', 0) : 0);
 
   function setupWave() {
     aliens = [];
-    const top = 90 + Math.min(5, wave - 1) * 14;
+    const top = 90 + Math.min(5, wave - 1) * 14 + (mode === 'last' ? 42 : 0);
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) aliens.push({ x: 60 + c * 42, y: top + r * 36, r, alive: true });
     dir = 1; stepT = 0; bullets = []; bombs = []; ufo = null; beat = 0;
     shields = [];
@@ -31,11 +62,13 @@
     }
   }
   function prep() {
-    wave = 1; score = 0; lives = 3; over = false; hitT = 0; fireCd = 0;
+    D = mode === 'last' ? LAST : DIFF[level];
+    wave = 1; score = 0; lives = mode === 'last' ? 1 : 3; over = false; landed = false; hitT = 0; fireCd = 0;
     player = { x: VW / 2 };
     setupWave();
   }
   function start() { prep(); store.set('played', store.get('played', 0) + 1); }
+  const pts = n => (mode === 'last' ? n * 2 : n);
   const alive = () => aliens.filter(a => a.alive);
 
   function fire() {
@@ -61,7 +94,7 @@
     if (PP.keys.Space || holdFire) fire();
     // la flotta: più veloce quando restano pochi alieni
     const left = alive();
-    const interval = Math.max(0.05, 0.75 * (left.length / (ROWS * COLS)) + 0.05 - (wave - 1) * 0.04);
+    const interval = Math.max(0.05, (0.75 * (left.length / (ROWS * COLS)) + 0.05 - (wave - 1) * 0.04) * D.step);
     stepT -= dt;
     if (stepT <= 0) {
       stepT = interval;
@@ -71,13 +104,13 @@
       beat = (beat + 1) % 4;
       sfx.tone([110, 98, 87, 82][beat], 0.08, 'square', 0.035);
       // bombe dal basso di ogni colonna
-      if (Math.random() < 0.35 + wave * 0.05 && bombs.length < 2 + wave) {
+      if (Math.random() < 0.35 + wave * 0.05 + D.bomb && bombs.length < 2 + wave) {
         const shooters = left.filter(a => !left.some(b => b.x === a.x && b.y > a.y));
         const s = shooters[Math.floor(Math.random() * shooters.length)];
-        if (s) bombs.push({ x: s.x, y: s.y + 12, v: 170 + wave * 15, zig: Math.random() < 0.5 });
+        if (s) bombs.push({ x: s.x, y: s.y + 12, v: (170 + wave * 15) * D.bombV, zig: Math.random() < 0.5 });
       }
     }
-    if (left.some(a => a.y > 540)) { lives = 0; hitT = 1.2; PP.shake = 10; sfx.lose(); return; }
+    if (left.some(a => a.y > 540)) { landed = true; lives = 0; hitT = 1.2; PP.shake = 10; sfx.lose(); return; }
     // disco volante
     if (!ufo && Math.random() < dt * 0.06) ufo = { x: Math.random() < 0.5 ? -30 : VW + 30, v: 0 };
     if (ufo) { if (!ufo.v) ufo.v = ufo.x < 0 ? 90 : -90; ufo.x += ufo.v * dt; if (ufo.x < -40 || ufo.x > VW + 40) ufo = null; }
@@ -85,10 +118,10 @@
     for (const b of bullets) {
       b.y -= 620 * dt;
       for (const a of left) if (Math.abs(a.x - b.x) < 15 && Math.abs(a.y - b.y) < 13) {
-        a.alive = false; b.dead = true; score += KIND_PTS[a.r];
+        a.alive = false; b.dead = true; score += pts(KIND_PTS[a.r]);
         boom(a.x, a.y, KIND_COL[a.r]); sfx.noise(0.12, 0.08, 1800); break;
       }
-      if (!b.dead && ufo && Math.abs(ufo.x - b.x) < 22 && Math.abs(60 - b.y) < 12) { const pts = [50, 100, 150, 300][Math.floor(Math.random() * 4)]; score += pts; PP.floatText(`${pts}`, gx(ufo.x), gy(60), '#ff5f8f', 18); boom(ufo.x, 60, '#ff5f8f'); ufo = null; b.dead = true; sfx.tone(300, 0.3, 'sawtooth', 0.06, 900); }
+      if (!b.dead && ufo && Math.abs(ufo.x - b.x) < 22 && Math.abs(60 - b.y) < 12) { const p = pts([50, 100, 150, 300][Math.floor(Math.random() * 4)]); score += p; PP.floatText(`${p}`, gx(ufo.x), gy(60), COL.text, 18); boom(ufo.x, 60, '#ff5f8f'); ufo = null; b.dead = true; sfx.tone(300, 0.3, 'sawtooth', 0.06, 900); }
       if (!b.dead) hitShield(b, true);
       if (b.y < 30) b.dead = true;
     }
@@ -100,7 +133,7 @@
       if (m.y > VH) m.dead = true;
     }
     bombs = bombs.filter(m => !m.dead);
-    if (!alive().length) { wave++; score += 100; PP.floatText(`Wave ${wave}`, PP.W / 2, PP.H / 2, '#ffcf5a', 28); sfx.win(); setupWave(); }
+    if (!alive().length) { wave++; score += pts(100); PP.floatText(`Wave ${wave}`, PP.W / 2, PP.H / 2, COL.text, 28); sfx.win(); setupWave(); }
   }
   function hitShield(b, up) {
     for (const s of shields) for (const c of s) {
@@ -113,13 +146,15 @@
       }
     }
   }
-  function boom(x, y, col) { PP.burst(gx(x), gy(y), [col, '#fff', INK], 16, 200 * geo.s, 3 * geo.s, 0.5, 0); }
+  function boom(x, y, col) { PP.burst(gx(x), gy(y), [col, COL.bullet, INK], 16, 200 * geo.s, 3 * geo.s, 0.5, 0); }
+  const modeName = () => (mode === 'last' ? 'Last stand' : 'Classic · ' + LEVELS[level]);
   function end() {
     over = true;
-    const b = store.get('best', 0), rec = score > b;
-    if (rec) store.set('best', score);
-    PP.game.overDelay = 400;
-    PP.result({ title: 'Invasion complete', score, record: rec && b > 0, best: Math.max(b, score), stats: [{ label: 'Wave', value: wave }] });
+    const k = modeKey(), b = bestOf(k), rec = score > b;
+    if (rec) store.set('best-' + k, score);
+    const head = rec && b > 0 ? 'New record!' : landed ? 'The aliens have landed.' : 'Your last cannon is gone.';
+    PP.over(rec && b > 0 ? 'New record' : 'Game over',
+      `${head}\n${score.toLocaleString('en-US')} points · Wave ${wave}\n${modeName()} best: ${Math.max(b, score).toLocaleString('en-US')}`, 400);
   }
 
   // ── DISEGNO (stile piatto "tramonto arcade": niente bagliori, contorni scuri) ──
@@ -168,29 +203,28 @@
     if (!skyCache || skyCache.W !== W || skyCache.H !== H) {
       const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * PP.dpr)); c.height = Math.max(1, Math.round(H * PP.dpr));
       const x = c.getContext('2d'); x.scale(PP.dpr, PP.dpr);
-      // bande di colore piatte invece del gradiente
       const hz = gy(560);
-      const g = x.createLinearGradient(0, 0, 0, hz);
-      g.addColorStop(0, '#0a0a0f'); g.addColorStop(0.55, '#16112e'); g.addColorStop(1, '#2a1650');
-      x.fillStyle = g; x.fillRect(0, 0, W, hz);
-      // sole basso a righe
+      // cielo a tre bande piatte
+      COL.sky.forEach((b, i) => { x.fillStyle = b; x.fillRect(0, (hz * i) / 3, W, hz / 3 + 1); });
+      // stelle fisse (solo di notte)
+      if (COL.star) {
+        let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        x.fillStyle = COL.star;
+        for (let i = 0; i < 60; i++) { const yy = rnd() * hz * 0.7; const z = rnd() > 0.85 ? 2 : 1; x.fillRect(rnd() * W, yy, z, z); }
+      }
+      // sole basso a righe piene
       const sr = 150 * geo.s, sx = W / 2, sy = hz + 10 * geo.s;
       x.save(); x.beginPath(); x.rect(0, 0, W, hz); x.clip();
-      const sunCols = ['#ffcf5a', '#ffab4c', '#ff8650', '#ff5f6b'];
-      for (let i = 0; i < 4; i++) { x.fillStyle = sunCols[i]; x.beginPath(); x.rect(sx - sr, sy - sr + (i * sr) / 4, sr * 2, sr / 4 - (i ? i * 2.5 * geo.s : 0)); x.save(); x.clip(); x.beginPath(); x.arc(sx, sy, sr, 0, 7); x.fill(); x.restore(); }
+      for (let i = 0; i < 4; i++) { x.fillStyle = COL.sun[i]; x.beginPath(); x.rect(sx - sr, sy - sr + (i * sr) / 4, sr * 2, sr / 4 - (i ? i * 2.5 * geo.s : 0)); x.save(); x.clip(); x.beginPath(); x.arc(sx, sy, sr, 0, 7); x.fill(); x.restore(); }
       x.restore();
-      // montagne
-      x.fillStyle = '#150f2c'; x.beginPath(); x.moveTo(0, hz);
+      // colline
+      x.fillStyle = COL.hills; x.beginPath(); x.moveTo(0, hz);
       for (let i = 0; i <= 12; i++) x.lineTo((W * i) / 12, hz - (i % 2 ? 28 : 8 + (i % 3) * 10) * geo.s);
       x.lineTo(W, hz); x.closePath(); x.fill();
-      x.fillStyle = '#0d0a1c'; x.fillRect(0, hz, W, H - hz);
-      // griglia del pavimento
-      x.strokeStyle = 'rgba(124,92,252,.28)'; x.lineWidth = 1;
-      for (let i = 1; i < 7; i++) { const yy = hz + Math.pow(i / 7, 1.8) * (H - hz); x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke(); }
-      for (let i = -8; i <= 8; i++) { x.beginPath(); x.moveTo(W / 2 + i * 30 * geo.s, hz); x.lineTo(W / 2 + i * 140 * geo.s, H); x.stroke(); }
-      // stelle fisse
-      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      for (let i = 0; i < 90; i++) { const yy = rnd() * hz * 0.8; x.fillStyle = rnd() > 0.8 ? '#ffcf5a' : 'rgba(255,255,255,.7)'; const z = rnd() > 0.85 ? 2 : 1; x.fillRect(rnd() * W, yy, z, z); }
+      // terreno con poche linee sottili
+      x.fillStyle = COL.ground; x.fillRect(0, hz, W, H - hz);
+      x.strokeStyle = COL.lines; x.lineWidth = 1;
+      for (let i = 1; i < 4; i++) { const yy = Math.round(hz + Math.pow(i / 4, 1.6) * (H - hz)) + 0.5; x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke(); }
       skyCache = { W, H, c };
     }
     ctx.drawImage(skyCache.c, 0, 0, W, H);
@@ -201,9 +235,9 @@
     sky(ctx, W, H);
     const s = geo.s;
     // linea di terra
-    ctx.fillStyle = '#7c5cfc'; ctx.fillRect(gx(0), gy(617), VW * s, 2 * s);
+    ctx.fillStyle = COL.edge; ctx.fillRect(gx(0), gy(617), VW * s, 2 * s);
     // scudi a mattoncini
-    for (const sh of shields) for (const c of sh) if (c.hp > 0) { ctx.fillStyle = c.hp > 1 ? '#9d8bff' : '#5c4bb8'; ctx.fillRect(gx(c.x), gy(c.y), 4 * s + 0.5, 4 * s + 0.5); }
+    for (const sh of shields) for (const c of sh) if (c.hp > 0) { ctx.fillStyle = c.hp > 1 ? COL.shield : COL.shieldLow; ctx.fillRect(gx(c.x), gy(c.y), 4 * s + 0.5, 4 * s + 0.5); }
     for (const a of aliens) if (a.alive) alien(ctx, gx(a.x), gy(a.y), a.r, beat % 2, s);
     if (ufo) {
       ctx.save(); ctx.translate(gx(ufo.x), gy(60)); ctx.scale(s, s);
@@ -212,16 +246,16 @@
       for (let k = -2; k <= 2; k++) { ctx.fillStyle = Math.sin(PP.time * 10 + k) > 0 ? '#ffcf5a' : '#fff'; ctx.beginPath(); ctx.arc(k * 8, 4, 2, 0, 7); ctx.fill(); }
       ctx.restore();
     }
-    for (const b of bullets) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(gx(b.x) - 2 * s, gy(b.y) - 8 * s, 4 * s, 13 * s, 2 * s); ctx.fill(); }
+    for (const b of bullets) { ctx.fillStyle = COL.bullet; ctx.beginPath(); ctx.roundRect(gx(b.x) - 2 * s, gy(b.y) - 8 * s, 4 * s, 13 * s, 2 * s); ctx.fill(); }
     for (const m of bombs) {
       ctx.save(); ctx.translate(gx(m.x), gy(m.y)); ctx.scale(s, s); ctx.rotate(Math.PI / 4 + m.y * 0.05);
       ctx.fillStyle = '#ffb000'; ctx.fillRect(-4, -4, 8, 8); ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.strokeRect(-4, -4, 8, 8); ctx.restore();
     }
     if (!(hitT > 0 && Math.sin(PP.time * 30) > 0)) cannon(ctx, gx(player.x), gy(600), s);
     PP.drawFx();
-    PP.text(`${score}`, 14, 26, 22, '#f2f2f7', 'left', 800);
-    PP.text(`Wave ${wave} · Best ${Math.max(store.get('best', 0), score)}`, 14, 47, 11.5, '#a1a1b3', 'left', 600);
-    for (let k = 0; k < lives; k++) cannon(ctx, PP.W - 140 - k * 30, 30, 0.6);
+    PP.text(`${score}`, 14, 26, 22, COL.text, 'left', 800);
+    PP.text(`Wave ${wave} · Best ${Math.max(bestOf(modeKey()), score)}`, 14, 47, 12, COL.muted, 'left', 600);
+    for (let k = 0; k < lives; k++) cannon(ctx, PP.W - 128 - k * 30, 30, 0.6);
   }
 
   let aimX = null, holdFire = false, auto = false;
@@ -237,23 +271,31 @@
     if (n) { aliens.forEach((a, i) => { if (Math.random() < [0, 0.3, 0.55, 0.1][n]) a.alive = false; }); score = [0, 820, 3410, 90][n]; for (const sh of shields) for (const c of sh) if (Math.random() < 0.15 * n) c.hp = 0; }
   }
 
-  function icon(c, S) {
-    const bands = ['#120b2e', '#1f1148', '#30145a'];
-    bands.forEach((b, i) => { c.fillStyle = b; c.fillRect(0, (S * i) / 3, S, S / 3 + 1); });
-    c.fillStyle = '#ff8650'; c.beginPath(); c.arc(S / 2, S, S * 0.34, Math.PI, 0); c.fill();
-    const s = S / 140;
-    for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) alien(c, S * (0.25 + k * 0.25), S * (0.2 + r * 0.17), [0, 1, 4][r], k % 2, s);
-    cannon(c, S * 0.5, S * 0.86, s * 1.1);
-    c.fillStyle = '#fff'; c.fillRect(S * 0.49, S * 0.64, S * 0.02, S * 0.07);
+  // ── SCHERMATA INIZIALE ───────────────────────────
+  const segBtns = Array.from(document.querySelectorAll('.seg-btn'));
+  const recordEl = document.getElementById('record');
+  function paintMenu() {
+    segBtns.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.level) === level)));
+    const c = bestOf('c' + level), l = bestOf('last');
+    const parts = [];
+    if (c) parts.push(`Classic ${LEVELS[level]} best: ${c.toLocaleString('en-US')}`);
+    if (l) parts.push(`Last stand best: ${l.toLocaleString('en-US')}`);
+    recordEl.textContent = parts.join(' · ');
   }
+  segBtns.forEach(b => b.addEventListener('click', () => { b.blur(); PP.sfx.click(); level = Number(b.dataset.level); store.set('level', level); paintMenu(); }));
+  document.getElementById('btn-classic').addEventListener('click', e => { e.currentTarget.blur(); PP.start({ mode: 'classic' }); });
+  document.getElementById('btn-last').addEventListener('click', e => { e.currentTarget.blur(); PP.start({ mode: 'last' }); });
 
-  PP.run({
+  window.addEventListener('pewplay-theme', applyTheme);
+  applyTheme();
+
+  const game = {
     id: GAME_ID,
-    title: 'Alien Wave',
-    intro: 'A fleet of aliens is marching down from the stars.\nMove your cannon, shoot them all and hide behind the shields.',
-    stats: () => [{ label: 'Best', value: store.get('best', 0), hi: true }, { label: 'Games', value: store.get('played', 0) }],
-    playLabel: 'Defend Earth',
-    pauseText: () => `Wave ${wave} · ${score} points`,
-    start() { auto = false; aimX = null; _start(); }, update, draw, pointerDown, pointerMove, pointerUp, keyDown, demo, icon,
-  });
+    lastOpts: { mode: 'classic' },
+    menu: paintMenu,
+    pauseText: () => `${modeName()}\nWave ${wave} · ${score.toLocaleString('en-US')} points`,
+    start(opts) { if (opts && opts.mode) { mode = opts.mode; game.lastOpts = opts; } auto = false; aimX = null; holdFire = false; _start(); },
+    update, draw, pointerDown, pointerMove, pointerUp, keyDown, demo,
+  };
+  PP.run(game);
 })();

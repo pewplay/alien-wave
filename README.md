@@ -2,11 +2,11 @@
 
 ▶ **[Play Alien Wave on PewPlay](https://www.pewplay.com/alien-wave/)** — free, in your browser, no download.
 
-Blast a marching fleet of one-eyed aliens before it lands. Hide behind crumbling shields and shoot the bonus saucer. Free retro arcade shooter.
+Shoot down a marching fleet of one-eyed aliens before it lands. Hide behind shields, hit the bonus saucer. Free retro arcade shooter.
 
 ## How to play
 
-Move the cannon left and right and fire upwards. On touch screens, hold your finger where you want the cannon to go and it fires automatically. Destroy all aliens to clear the wave, avoid their bombs and use the shields for cover.
+Choose Classic (three cannons, Easy, Normal or Hard) or Last stand (one cannon, double points). Move the cannon left and right and fire upwards. On touch screens, hold your finger where you want the cannon to go and it fires automatically. Destroy all aliens to clear the wave, avoid their bombs and use the shields for cover.
 
 | Input | Action |
 |---|---|
