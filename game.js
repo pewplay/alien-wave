@@ -168,19 +168,38 @@
   // FIRE a destra) oppure ai lati (◀ ▶ affiancati in basso a sinistra, FIRE in basso a destra).
   let touchUI = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   let ctrls = [];
+  // margini dal bordo: il campo e la scritta non toccano il bordo; i pulsanti stanno più dentro,
+  // lontani dagli angoli arrotondati e dalla barra dei gesti; in più la zona sicura del telefono.
+  const EDGE = 16, CTRL_SIDE = 24, CTRL_BOTTOM = 26, GAP = 12;
+  let SAFE = { t: 0, r: 0, b: 0, l: 0 }, safeKey = '';
+  function readSafe() {
+    const key = PP.W + 'x' + PP.H;
+    if (key === safeKey) return;
+    safeKey = key;
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    document.body.appendChild(d);
+    const cs = getComputedStyle(d);
+    SAFE = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
+    d.remove();
+  }
   function layout() {
-    const W = PP.W, H = PP.H;
-    const full = { x: 0, y: 0, w: W, h: H };
+    readSafe();
+    const W = PP.W, H = PP.H, S = SAFE;
+    const full = { x: S.l + EDGE, y: S.t + 8, w: W - S.l - S.r - EDGE * 2, h: H - S.t - S.b - 8 - EDGE };
     const cands = [];
     if (!touchUI || PP.state === 'menu') cands.push({ A: full, c: [] });
     else {
       const r = clamp(Math.round(Math.min(W, H) * 0.1), 30, 40), fr = Math.round(r * 1.35);
-      const bh = 2 * fr + 24, y = H - 12 - fr;
-      cands.push({ A: { x: 0, y: 0, w: W, h: H - bh }, c: [
-        { k: 'left', x: 16 + r, y, r }, { k: 'right', x: 16 + 3 * r + 14, y, r }, { k: 'fire', x: W - 16 - fr, y, r: fr }] });
-      const lw = 4 * r + 46, rw = 2 * fr + 28;
-      cands.push({ A: { x: lw, y: 0, w: W - lw - rw, h: H }, c: [
-        { k: 'left', x: 16 + r, y: H - 16 - r, r }, { k: 'right', x: 16 + 3 * r + 14, y: H - 16 - r, r }, { k: 'fire', x: W - rw / 2, y: H - 16 - fr, r: fr }] });
+      const y = H - S.b - CTRL_BOTTOM - fr;                       // stessa riga per i tre pulsanti
+      const lx = S.l + CTRL_SIDE + r, rx = lx + 2 * r + 14, fx = W - S.r - CTRL_SIDE - fr;
+      // tutti sotto: ◀ ▶ a sinistra, FIRE a destra
+      cands.push({ A: { ...full, h: y - fr - GAP - full.y }, c: [
+        { k: 'left', x: lx, y, r }, { k: 'right', x: rx, y, r }, { k: 'fire', x: fx, y, r: fr }] });
+      // ai lati, in basso vicino ai pollici
+      const x0 = rx + r + GAP, x1 = fx - fr - GAP;
+      cands.push({ A: { ...full, x: x0, w: x1 - x0 }, c: [
+        { k: 'left', x: lx, y, r }, { k: 'right', x: rx, y, r }, { k: 'fire', x: fx, y, r: fr }] });
     }
     const fit = A => Math.min(A.w / VW, (A.h - 10) / VH);
     let best = cands[0];
@@ -297,9 +316,10 @@
     }
     if (!(hitT > 0 && Math.sin(PP.time * 30) > 0)) cannon(ctx, gx(player.x), gy(600), s);
     PP.drawFx();
-    PP.text(`${score}`, 14, 26, 22, COL.text, 'left', 800);
-    PP.text(`Wave ${wave} · Best ${Math.max(bestOf(modeKey()), score)}`, 14, 47, 12, COL.muted, 'left', 600);
-    for (let k = 0; k < lives; k++) cannon(ctx, PP.W - 128 - k * 30, 30, 0.6);
+    const hx = SAFE.l + EDGE, hy = SAFE.t + 8;
+    PP.text(`${score}`, hx, hy + 26, 22, COL.text, 'left', 800);
+    PP.text(`Wave ${wave} · Best ${Math.max(bestOf(modeKey()), score)}`, hx, hy + 47, 12, COL.muted, 'left', 600);
+    for (let k = 0; k < lives; k++) cannon(ctx, PP.W - SAFE.r - 132 - k * 30, hy + 26, 0.6);
     drawCtrls(ctx);
   }
 
