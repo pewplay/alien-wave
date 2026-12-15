@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Alien Wave",
-  "description": "Blast a marching fleet of colourful aliens before it lands. Hide behind crumbling shields and shoot the bonus saucer. Free arcade shooter in your browser.",
-  "about": "Alien Wave is a classic fixed shooter set against a glowing purple nebula. Forty-five aliens in five rows march across the sky, stepping sideways and dropping lower every time they reach the edge, all to the beat of a heavy drum. You command a single laser cannon at the bottom of the screen, and your job is to shoot every last one of them before they reach the ground.\n\nThe aliens fight back by dropping zig-zag bombs, so four green shields stand between you and them. The shields protect you, but every hit, yours or theirs, chips pieces away. The fewer aliens remain, the faster the survivors march, and the last one moves frighteningly fast. Now and then a flying saucer crosses the top of the screen: hit it for a mystery bonus.\n\nEach cleared wave brings a new fleet that starts a little lower and fires a little more. You have three cannons; lose them all, or let the aliens land, and the invasion is complete.",
-  "howToPlay": "Move the cannon left and right and fire upwards. On touch screens, hold your finger where you want the cannon to go and it fires automatically. Destroy all aliens to clear the wave, avoid their bombs and use the shields for cover.",
+  "description": "Shoot down a marching fleet of one-eyed aliens before it lands. Hide behind shields, hit the bonus saucer. Free retro arcade shooter.",
+  "about": "Alien Wave is a classic fixed shooter set against a low striped sunset. Forty-five one-eyed aliens — antenna orbs, square crabs and dome jellies — march across the sky in five rows, stepping sideways and dropping lower each time they reach the edge, to the beat of a heavy drum. You command a mint-green cannon on the ground below, and your job is to shoot every last one of them before they land.\n\nThe aliens fight back with spinning bombs, so four brick shields stand between you and the fleet. They protect you, but every hit, yours or theirs, chips bricks away. The fewer aliens remain, the faster the survivors march. Now and then a pink saucer crosses the top of the screen: hit it for a mystery bonus.\n\nPlay Classic with three cannons on Easy, Normal or Hard, or try Last stand: a single cannon, a fleet that starts lower and fires more, and double points for every hit. Each cleared wave brings a new fleet that starts a little lower. The game follows the light or dark theme of the site, and your best score for each mode is saved in your browser.",
+  "howToPlay": "Choose Classic (three cannons, Easy, Normal or Hard) or Last stand (one cannon, double points). Move the cannon left and right and fire upwards; on phones and tablets use the ◀ ▶ and FIRE buttons next to the battlefield (or hold your finger where the cannon should go and it fires by itself). Destroy every alien to clear the wave, dodge their bombs and use the shields for cover.",
   "controls": [
     {
       "input": "← / → (A / D)",
@@ -14,8 +14,12 @@
       "action": "Fire"
     },
     {
-      "input": "Touch / Click and hold",
-      "action": "Move and fire"
+      "input": "◀ ▶ and FIRE buttons",
+      "action": "Move and fire on phones and tablets (press both together)"
+    },
+    {
+      "input": "Click and hold",
+      "action": "Move the cannon to the pointer and fire"
     },
     {
       "input": "Esc / P",
@@ -26,12 +30,17 @@
     "Clear whole columns at the edges to slow the fleet's descent.",
     "Shoot through your own shields only when you must: they do not grow back.",
     "Top-row aliens are worth the most points.",
+    "In Last stand every hit counts double, but one bomb ends the run: stay under a shield when the fleet gets fast.",
     "Keep moving: standing still makes you an easy target."
   ],
   "faq": [
     {
       "question": "Is Alien Wave free to play?",
-      "answer": "Yes. Alien Wave is free and runs in your browser, with no download or account."
+      "answer": "Yes. Alien Wave is free and runs in your browser on computers, tablets and phones, with no download or account."
+    },
+    {
+      "question": "What is the difference between Classic and Last stand?",
+      "answer": "Classic gives you three cannons and lets you choose Easy, Normal or Hard. Last stand gives you a single cannon and a lower, more aggressive fleet, but every point counts double."
     },
     {
       "question": "How many shots can I fire?",
@@ -39,7 +48,7 @@
     },
     {
       "question": "How much is the flying saucer worth?",
-      "answer": "A mystery bonus of 50, 100, 150 or 300 points."
+      "answer": "A mystery bonus of 50, 100, 150 or 300 points, doubled in Last stand."
     }
   ],
   "category": "Arcade",
@@ -48,16 +57,18 @@
     "space shooter",
     "aliens",
     "arcade",
-    "retro"
+    "retro",
+    "shooter"
   ],
   "author": "PewPlay",
   "playMode": "SinglePlayer",
   "orientation": "any",
-  "cover": "cover.jpg",
+  "cover": "cover.png",
   "screenshots": [
-    "screenshots/1.jpg",
-    "screenshots/2.jpg",
-    "screenshots/3.jpg"
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png",
+    "screenshots/4.png"
   ],
   "added": "2026-12-01",
   "draft": false
