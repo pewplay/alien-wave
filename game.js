@@ -2,6 +2,10 @@
 //  ALIEN WAVE — PewPlay
 //  Una flotta aliena scende a zig-zag: abbattila prima che tocchi
 //  terra. Scudi che si sgretolano, disco volante bonus, ondate.
+//  Zero-bar HUD (Tank Duel standard, adapted): mode panel top-left,
+//  big scoreboard top-centre (score, wave, cannons), red fullscreen +
+//  pause/sound top-right (also in the menu). Panels barely rounded,
+//  never pills. Touch: small semi-transparent floating joystick + FIRE.
 // ================================================================
 (function () {
   'use strict';
@@ -26,16 +30,14 @@
   // colori che cambiano con il tema del sito (chiaro / scuro)
   const THEMES = {
     dark: {
-      sky: ['#0d0b1f', '#16112f', '#221a4d'], sun: ['#ffcf5a', '#ffab4c', '#ff8650', '#ff5f6b'],
-      hills: '#171233', ground: '#110d26', lines: 'rgba(157,139,255,.16)', star: 'rgba(255,255,255,.55)',
-      edge: '#6a4af0', shield: '#9d8bff', shieldLow: '#5c4bb8', bullet: '#ffffff', text: '#f2f2f7', muted: '#a1a1b3',
-      btn: '#1d1838', btnLine: '#3a3266',
+      sky: ['#0d1230', '#16204a', '#24356b'], sun: ['#ffcf5a', '#ffab4c', '#ff8650', '#ff5f6b'],
+      hills: '#101736', ground: '#0b1029', lines: 'rgba(79,224,166,.16)', star: 'rgba(255,255,255,.55)',
+      edge: '#35c98d', shield: '#35c98d', shieldLow: '#1f7a54', bullet: '#ffffff', text: '#f4f1e8', muted: '#a9b0c8',
     },
     light: {
-      sky: ['#f1effa', '#e8e4f7', '#ddd6f3'], sun: ['#ffc24d', '#ffa043', '#ff8048', '#f2606a'],
-      hills: '#c8bfe9', ground: '#e9e6f4', lines: 'rgba(106,74,240,.14)', star: null,
-      edge: '#6a4af0', shield: '#6a4af0', shieldLow: '#a99cf0', bullet: '#161622', text: '#161622', muted: '#5f5f73',
-      btn: '#ffffff', btnLine: '#d6d0ee',
+      sky: ['#fdeeda', '#f9d9ae', '#f3bd84'], sun: ['#ffc24d', '#ffa043', '#ff8048', '#f2606a'],
+      hills: '#b9c4a8', ground: '#efe6d2', lines: 'rgba(39,158,110,.18)', star: null,
+      edge: '#279e6e', shield: '#279e6e', shieldLow: '#7fc9a8', bullet: '#1d2440', text: '#1d2440', muted: '#5d6580',
     },
   };
   let COL = THEMES.dark;
@@ -91,11 +93,10 @@
     const sp = 260;
     if (PP.keys.ArrowLeft || PP.keys.KeyA) player.x -= sp * dt;
     if (PP.keys.ArrowRight || PP.keys.KeyD) player.x += sp * dt;
-    if (holdBtn.left) player.x -= sp * dt;
-    if (holdBtn.right) player.x += sp * dt;
+    if (joyAxis) player.x += joyAxis * sp * 1.15 * dt;
     if (aimX !== null) player.x += clamp(aimX - player.x, -sp * 1.4 * dt, sp * 1.4 * dt);
     player.x = clamp(player.x, 24, VW - 24);
-    if (PP.keys.Space || holdFire || holdBtn.fire) fire();
+    if (PP.keys.Space || holdFire || fireHeld) fire();
     // la flotta: più veloce quando restano pochi alieni
     const left = alive();
     const interval = Math.max(0.05, (0.75 * (left.length / (ROWS * COLS)) + 0.05 - (wave - 1) * 0.04) * D.step);
@@ -162,16 +163,11 @@
   }
 
   // ── DISEGNO (stile piatto "tramonto arcade": niente bagliori, contorni scuri) ──
-  const INK = '#120b2e';
-  // Sul touch: pulsanti ◀ ▶ e FIRE disegnati in uno spazio riservato (mai sopra il campo).
-  // Si sceglie la disposizione che lascia il campo più grande: tutti sotto (◀ ▶ a sinistra,
-  // FIRE a destra) oppure ai lati (◀ ▶ affiancati in basso a sinistra, FIRE in basso a destra).
+  const INK = '#101736';
+  // Sul touch: joystick flottante + FIRE in DOM, piccoli e semitrasparenti
+  // a riposo, sovrapposti in basso: non rubano spazio al campo.
   let touchUI = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  let ctrls = [];
-  // margini dal bordo: il campo e la scritta non toccano il bordo; i pulsanti stanno più dentro,
-  // lontani dagli angoli arrotondati e dalla barra dei gesti; in più la zona sicura del telefono.
-  // HEAD_X: la barra in alto sta a 24 px dai lati (negli angoli arrotondati 16 px non bastano)
-  const EDGE = 16, CTRL_SIDE = 24, CTRL_BOTTOM = 26, GAP = 12, HEAD_X = 24;
+  const EDGE = 18;
   let SAFE = { t: 0, r: 0, b: 0, l: 0 }, safeKey = '';
   function readSafe() {
     const key = PP.W + 'x' + PP.H;
@@ -184,45 +180,19 @@
     SAFE = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
     d.remove();
   }
+  // spazio in alto per scoreboard/modo/pulsanti: misurato dal DOM, mai sovrapposto al campo
+  function hudTop() {
+    if (PP.state === 'menu' || !aliens) return SAFE.t + 76;
+    const r = scoreEl.getBoundingClientRect();
+    return Math.max(r.bottom, SAFE.t + 70) + 10;
+  }
   function layout() {
     readSafe();
     const W = PP.W, H = PP.H, S = SAFE;
-    const full = { x: S.l + EDGE, y: S.t + 8, w: W - S.l - S.r - EDGE * 2, h: H - S.t - S.b - 8 - EDGE };
-    const cands = [];
-    if (!touchUI || PP.state === 'menu') cands.push({ A: full, c: [] });
-    else {
-      const r = clamp(Math.round(Math.min(W, H) * 0.1), 30, 40), fr = Math.round(r * 1.35);
-      const y = H - S.b - CTRL_BOTTOM - fr;                       // stessa riga per i tre pulsanti
-      const lx = S.l + CTRL_SIDE + r, rx = lx + 2 * r + 14, fx = W - S.r - CTRL_SIDE - fr;
-      // tutti sotto: ◀ ▶ a sinistra, FIRE a destra
-      cands.push({ A: { ...full, h: y - fr - GAP - full.y }, c: [
-        { k: 'left', x: lx, y, r }, { k: 'right', x: rx, y, r }, { k: 'fire', x: fx, y, r: fr }] });
-      // ai lati, in basso vicino ai pollici
-      const x0 = rx + r + GAP, x1 = fx - fr - GAP;
-      cands.push({ A: { ...full, x: x0, w: x1 - x0 }, c: [
-        { k: 'left', x: lx, y, r }, { k: 'right', x: rx, y, r }, { k: 'fire', x: fx, y, r: fr }] });
-    }
-    const fit = A => Math.min(A.w / VW, (A.h - 10) / VH);
-    let best = cands[0];
-    for (const c of cands) if (fit(c.A) > fit(best.A) + 0.001) best = c;
-    const A = best.A, sc = fit(A);
-    geo = { W, H, s: sc, x0: A.x + (A.w - VW * sc) / 2, y0: A.y + (A.h - VH * sc) / 2 + 5 };
-    ctrls = best.c;
-  }
-  function drawCtrls(ctx) {
-    if (PP.state !== 'playing' && fingers.size) { fingers.clear(); syncBtns(); }   // pausa: niente pulsanti rimasti premuti
-    if (!touchUI || PP.state !== 'playing') return;
-    for (const b of ctrls) {
-      const on = b.k === 'fire' ? holdBtn.fire : holdBtn[b.k];
-      PP.circle(b.x, b.y, b.r, on ? COL.edge : COL.btn);
-      ctx.lineWidth = 2; ctx.strokeStyle = COL.btnLine; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = on ? '#ffffff' : COL.text;
-      if (b.k === 'fire') PP.text('FIRE', b.x, b.y + 1, Math.round(b.r * 0.36), on ? '#ffffff' : COL.text, 'center', 800);
-      else {
-        const d = b.k === 'left' ? -1 : 1, a = b.r * 0.36;
-        ctx.beginPath(); ctx.moveTo(b.x + d * a, b.y); ctx.lineTo(b.x - d * a * 0.7, b.y - a); ctx.lineTo(b.x - d * a * 0.7, b.y + a); ctx.closePath(); ctx.fill();
-      }
-    }
+    const top = hudTop();
+    const x0 = S.l + EDGE, x1 = W - S.r - EDGE, y1 = H - S.b - EDGE;
+    const sc = Math.min((x1 - x0) / VW, (y1 - top) / VH);
+    geo = { W, H, s: sc, x0: x0 + (x1 - x0 - VW * sc) / 2, y0: top + (y1 - top - VH * sc) / 2 };
   }
   const gx = x => geo.x0 + x * geo.s, gy = y => geo.y0 + y * geo.s;
 
@@ -276,14 +246,19 @@
         x.fillStyle = COL.star;
         for (let i = 0; i < 60; i++) { const yy = rnd() * hz * 0.7; const z = rnd() > 0.85 ? 2 : 1; x.fillRect(rnd() * W, yy, z, z); }
       }
-      // sole basso a righe piene
-      const sr = 150 * geo.s, sx = W / 2, sy = hz + 10 * geo.s;
+      // sole basso a righe piene, grande anche sugli schermi larghi
+      const sr = Math.max(150 * geo.s, Math.min(W, H) * 0.3), sx = W / 2, sy = hz + 10 * geo.s;
       x.save(); x.beginPath(); x.rect(0, 0, W, hz); x.clip();
       for (let i = 0; i < 4; i++) { x.fillStyle = COL.sun[i]; x.beginPath(); x.rect(sx - sr, sy - sr + (i * sr) / 4, sr * 2, sr / 4 - (i ? i * 2.5 * geo.s : 0)); x.save(); x.clip(); x.beginPath(); x.arc(sx, sy, sr, 0, 7); x.fill(); x.restore(); }
       x.restore();
-      // colline
-      x.fillStyle = COL.hills; x.beginPath(); x.moveTo(0, hz);
-      for (let i = 0; i <= 12; i++) x.lineTo((W * i) / 12, hz - (i % 2 ? 28 : 8 + (i % 3) * 10) * geo.s);
+      // mesa lontane ai lati + colline
+      const hs = Math.max(geo.s, H / 640);
+      x.fillStyle = COL.hills; x.globalAlpha = 0.55;
+      x.beginPath(); x.moveTo(0, hz); x.lineTo(0, hz - 74 * hs); x.lineTo(W * 0.16, hz - 74 * hs); x.lineTo(W * 0.22, hz); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(W, hz); x.lineTo(W, hz - 58 * hs); x.lineTo(W * 0.86, hz - 58 * hs); x.lineTo(W * 0.79, hz); x.closePath(); x.fill();
+      x.globalAlpha = 1;
+      x.beginPath(); x.moveTo(0, hz);
+      for (let i = 0; i <= 12; i++) x.lineTo((W * i) / 12, hz - (i % 2 ? 28 : 8 + (i % 3) * 10) * hs);
       x.lineTo(W, hz); x.closePath(); x.fill();
       // terreno con poche linee sottili
       x.fillStyle = COL.ground; x.fillRect(0, hz, W, H - hz);
@@ -294,6 +269,7 @@
     ctx.drawImage(skyCache.c, 0, 0, W, H);
   }
   function draw(ctx, W, H) {
+    syncHud();
     if (!aliens) prep();
     const oldS = geo.s; layout(); if (geo.s !== oldS) skyCache = null;
     sky(ctx, W, H);
@@ -317,34 +293,104 @@
     }
     if (!(hitT > 0 && Math.sin(PP.time * 30) > 0)) cannon(ctx, gx(player.x), gy(600), s);
     PP.drawFx();
-    const hx = SAFE.l + HEAD_X, hy = SAFE.t + 10;     // barra in alto lontana dagli angoli arrotondati
-    PP.text(`${score}`, hx, hy + 26, 22, COL.text, 'left', 800);
-    PP.text(`Wave ${wave} · Best ${Math.max(bestOf(modeKey()), score)}`, hx, hy + 47, 12, COL.muted, 'left', 600);
-    for (let k = 0; k < lives; k++) cannon(ctx, PP.W - SAFE.r - 142 - k * 30, hy + 24, 0.6);
-    drawCtrls(ctx);
+  }
+  // HUD nel DOM: modalità alto-sinistra, punteggio grande alto-centro con
+  // ondata e cannoni, pulsanti touch solo in partita. Niente pillole/chip.
+  const $id = id => document.getElementById(id);
+  const hudMode = $id('hud-mode'), hudModeName = $id('hud-mode-name'), hudModeSub = $id('hud-mode-sub');
+  const scoreEl = $id('scoreboard'), sbScore = $id('sb-score'), sbWave = $id('sb-wave'), sbBest = $id('sb-best');
+  const sbLives = $id('sb-lives').children;
+  const touchEl = $id('touch-controls'), btnPause = $id('btn-pause');
+  let hudCache = '';
+  function syncHud() {
+    const inGame = PP.state !== 'menu' && !!aliens;
+    hudMode.classList.toggle('hidden', !inGame);
+    scoreEl.classList.toggle('hidden', !inGame);
+    btnPause.classList.toggle('hidden', !inGame);
+    const showTc = inGame && touchUI && PP.state === 'playing';
+    touchEl.classList.toggle('hidden', !showTc);
+    if (!showTc && (joyId !== null || fireHeld)) resetTouch();   // pausa: niente comandi rimasti premuti
+    if (showTc && joyId === null) restStick();
+    if (!inGame) { hudCache = ''; return; }
+    const best = Math.max(bestOf(modeKey()), score);
+    const key = [modeName(), score, wave, best, lives].join('|');
+    if (key === hudCache) return;
+    hudCache = key;
+    hudModeName.textContent = modeName();
+    hudModeSub.textContent = mode === 'last' ? 'One cannon · double points' : 'Shoot the fleet before it lands';
+    sbScore.textContent = score.toLocaleString('en-US');
+    sbWave.textContent = 'WAVE ' + wave;
+    sbBest.textContent = 'BEST ' + best.toLocaleString('en-US');
+    for (let k = 0; k < sbLives.length; k++) sbLives[k].classList.toggle('off', k >= lives);
   }
 
   let aimX = null, holdFire = false, auto = false;
-  // pulsanti a schermo: ogni dito tiene premuto il suo pulsante (anche due insieme: muovi e spara)
-  const holdBtn = { left: false, right: false, fire: false };
-  const fingers = new Map();               // pointerId → pulsante
-  function syncBtns() {
-    holdBtn.left = holdBtn.right = holdBtn.fire = false;
-    for (const k of fingers.values()) holdBtn[k] = true;
+  // joystick flottante: nasce dove appoggia il dito nella zona sinistra,
+  // trascinare sinistra/destra muove con velocità proporzionale, rilascio ferma.
+  // FIRE è un pulsante tondo separato: multitouch joystick+FIRE insieme.
+  let joyAxis = 0, joyId = null, joyCx = 0, joyCy = 0, fireHeld = false;
+  const tcZone = $id('tc-zone'), tcStick = $id('tc-stick'), tcKnob = $id('tc-knob'), tcFire = $id('tc-fire');
+  function restStick() {
+    joyCx = 86; joyCy = PP.H - 86;
+    tcStick.style.left = joyCx + 'px'; tcStick.style.top = joyCy + 'px';
+    tcKnob.style.transform = 'translate(-50%,-50%)';
   }
-  function btnAt(p) { return ctrls.find(b => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + 10); }
+  function resetTouch() {
+    joyAxis = 0; joyId = null; fireHeld = false;
+    tcStick.classList.remove('active'); tcFire.classList.remove('on');
+  }
+  tcZone.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' && !touchUI) touchUI = true;
+    if (PP.state !== 'playing' || joyId !== null) return;
+    e.preventDefault();
+    try { tcZone.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    joyId = e.pointerId;
+    const R = 52;
+    joyCx = clamp(e.clientX, R + 6, PP.W - R - 6);
+    joyCy = clamp(e.clientY, R + 6, PP.H - R - 6);
+    tcStick.style.left = joyCx + 'px'; tcStick.style.top = joyCy + 'px';
+    tcStick.classList.add('active');
+    tcKnob.style.transform = 'translate(-50%,-50%)';
+    aimX = null;
+  });
+  tcZone.addEventListener('pointermove', e => {
+    if (e.pointerId !== joyId) return;
+    const dx = clamp(e.clientX - joyCx, -38, 38);
+    tcKnob.style.transform = 'translate(calc(-50% + ' + dx + 'px),-50%)';
+    const a = dx / 38;
+    joyAxis = Math.abs(a) < 0.12 ? 0 : a;
+  });
+  const endStick = e => {
+    if (e.pointerId !== joyId) return;
+    joyId = null; joyAxis = 0;
+    tcStick.classList.remove('active');
+    restStick();
+  };
+  tcZone.addEventListener('pointerup', endStick);
+  tcZone.addEventListener('pointercancel', endStick);
+  const fireOn = e => {
+    if (e.pointerType !== 'mouse' && !touchUI) touchUI = true;
+    if (PP.state !== 'playing') return;
+    e.preventDefault();
+    try { tcFire.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    fireHeld = true;
+    tcFire.classList.add('on');
+  };
+  const fireOff = () => { fireHeld = false; tcFire.classList.remove('on'); };
+  tcFire.addEventListener('pointerdown', fireOn);
+  tcFire.addEventListener('pointerup', fireOff);
+  tcFire.addEventListener('pointercancel', fireOff);
+  tcFire.addEventListener('contextmenu', e => e.preventDefault());
+  // sul campo: tenere premuto il puntatore muove il cannone lì e spara
+  // (mouse sul desktop, dito fuori dalla zona joystick sul touch)
   function pointerDown(p) {
     if (p.type === 'touch' && !touchUI) { touchUI = true; layout(); }
-    const b = touchUI ? btnAt(p) : null;
-    if (b) { fingers.set(p.id, b.k); syncBtns(); aimX = null; return; }
     aimX = (p.x - geo.x0) / geo.s; holdFire = true;
   }
   function pointerMove(p) {
-    if (fingers.has(p.id)) { const b = btnAt(p); if (b && b.k !== 'fire' && fingers.get(p.id) !== 'fire') { fingers.set(p.id, b.k); syncBtns(); } return; }
     if (holdFire || p.type === 'mouse') aimX = (p.x - geo.x0) / geo.s;
   }
   function pointerUp(p) {
-    if (p && fingers.has(p.id)) { fingers.delete(p.id); syncBtns(); return; }
     holdFire = false; if (PP.game && 'ontouchstart' in window) aimX = null;
   }
   function keyDown(code) { if (code.startsWith('Arrow')) aimX = null; }
@@ -379,8 +425,36 @@
     lastOpts: { mode: 'classic' },
     menu: paintMenu,
     pauseText: () => `${modeName()}\nWave ${wave} · ${score.toLocaleString('en-US')} points`,
-    start(opts) { if (opts && opts.mode) { mode = opts.mode; game.lastOpts = opts; } auto = false; aimX = null; holdFire = false; fingers.clear(); syncBtns(); _start(); layout(); },
+    start(opts) { if (opts && opts.mode) { mode = opts.mode; game.lastOpts = opts; } auto = false; aimX = null; holdFire = false; resetTouch(); _start(); layout(); },
     update, draw, pointerDown, pointerMove, pointerUp, keyDown, demo,
   };
+  // ── fullscreen: pulsante rosso dentro il gioco, anche in menu ──
+  // Safari iPhone non ha il fullscreen degli elementi: pulsante nascosto.
+  // Se la richiesta viene rifiutata (iframe senza allowfullscreen) si nasconde.
+  const btnFs = $id('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    const el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', e => {
+    e.stopPropagation(); btnFs.blur(); PP.sfx.click();
+    try {
+      let pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        const el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(() => btnFs.classList.add('hidden'));
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+  btnFs.addEventListener('pointerdown', e => e.stopPropagation());
+
   PP.run(game);
 })();

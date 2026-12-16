@@ -1,10 +1,18 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Alien Wave",
-  "description": "Shoot down a marching fleet of one-eyed aliens before it lands. Hide behind shields, hit the bonus saucer. Free retro arcade shooter.",
-  "about": "Alien Wave is a classic fixed shooter set against a low striped sunset. Forty-five one-eyed aliens — antenna orbs, square crabs and dome jellies — march across the sky in five rows, stepping sideways and dropping lower each time they reach the edge, to the beat of a heavy drum. You command a mint-green cannon on the ground below, and your job is to shoot every last one of them before they land.\n\nThe aliens fight back with spinning bombs, so four brick shields stand between you and the fleet. They protect you, but every hit, yours or theirs, chips bricks away. The fewer aliens remain, the faster the survivors march. Now and then a pink saucer crosses the top of the screen: hit it for a mystery bonus.\n\nPlay Classic with three cannons on Easy, Normal or Hard, or try Last stand: a single cannon, a fleet that starts lower and fires more, and double points for every hit. Each cleared wave brings a new fleet that starts a little lower. The game follows the light or dark theme of the site, and your best score for each mode is saved in your browser.",
-  "howToPlay": "Choose Classic (three cannons, Easy, Normal or Hard) or Last stand (one cannon, double points). Move the cannon left and right and fire upwards; on phones and tablets use the ◀ ▶ and FIRE buttons next to the battlefield (or hold your finger where the cannon should go and it fires by itself). Destroy every alien to clear the wave, dodge their bombs and use the shields for cover.",
+  "description": "Shoot down a marching fleet of one-eyed aliens before it lands. Hide behind the mint shields, hit the bonus saucer. Free retro arcade shooter.",
+  "about": "Alien Wave is a classic fixed shooter set against a low striped sunset. Forty-five one-eyed aliens — antenna orbs, square crabs and dome jellies — march across the sky in five rows, stepping sideways and dropping lower each time they reach the edge, to the beat of a heavy drum. You command a mint-green cannon on the ground below, and your job is to shoot every last one of them before they land. Your score sits big at the top centre, with the wave and your remaining cannons beside it.\n\nThe aliens fight back with spinning bombs, so four mint brick shields stand between you and the fleet. They protect you, but every hit, yours or theirs, chips bricks away. The fewer aliens remain, the faster the survivors march. Now and then a pink saucer crosses the top of the screen: hit it for a mystery bonus.\n\nPlay Classic with three cannons on Easy, Normal or Hard, or try Last stand: a single cannon, a fleet that starts lower and fires more, and double points for every hit. Each cleared wave brings a new fleet that starts a little lower. On a touch screen a small floating joystick appears under your thumb to move the cannon and the round FIRE button shoots, both at once if you like. The red button at the top right switches fullscreen on and off from inside the game, in the menu too. The game follows the light or dark theme of the site, and your best score for each mode is saved in your browser.",
+  "howToPlay": "Choose Classic (three cannons, Easy, Normal or Hard) or Last stand (one cannon, double points). Move the cannon left and right and fire upwards; on phones and tablets drag the floating joystick that appears under your thumb and hold the FIRE button (or hold your finger where the cannon should go and it fires by itself). Destroy every alien to clear the wave, dodge their bombs and use the shields for cover. Score, wave and cannons are always shown big at the top centre.",
   "controls": [
+    {
+      "input": "Floating joystick (touch)",
+      "action": "Move the cannon left and right: drag further to move faster"
+    },
+    {
+      "input": "FIRE button (touch)",
+      "action": "Fire (hold it; works together with the joystick)"
+    },
     {
       "input": "← / → (A / D)",
       "action": "Move the cannon"
@@ -14,16 +22,16 @@
       "action": "Fire"
     },
     {
-      "input": "◀ ▶ and FIRE buttons",
-      "action": "Move and fire on phones and tablets (press both together)"
-    },
-    {
       "input": "Click and hold",
       "action": "Move the cannon to the pointer and fire"
     },
     {
+      "input": "Red button, top right",
+      "action": "Fullscreen on/off, also from the menu"
+    },
+    {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (in fullscreen, Esc leaves fullscreen)"
     }
   ],
   "tips": [
@@ -31,7 +39,9 @@
     "Shoot through your own shields only when you must: they do not grow back.",
     "Top-row aliens are worth the most points.",
     "In Last stand every hit counts double, but one bomb ends the run: stay under a shield when the fleet gets fast.",
-    "Keep moving: standing still makes you an easy target."
+    "Keep moving: standing still makes you an easy target.",
+    "On touch, the joystick appears where your thumb lands: small drags for small steps, full drag to dash, and you can hold FIRE with the other thumb at the same time.",
+    "On a phone, tap the red button top right for fullscreen; tap it again to come back out."
   ],
   "faq": [
     {
@@ -49,6 +59,10 @@
     {
       "question": "How much is the flying saucer worth?",
       "answer": "A mystery bonus of 50, 100, 150 or 300 points, doubled in Last stand."
+    },
+    {
+      "question": "How do I use fullscreen?",
+      "answer": "Tap the red button at the top right: it works in the menu and during the game, and tapping it again (or pressing Esc) leaves fullscreen. On iPhone, where Safari does not offer element fullscreen, the button is hidden."
     }
   ],
   "category": "Arcade",

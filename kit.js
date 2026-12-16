@@ -263,7 +263,7 @@
     }, delay === undefined ? 650 : delay);
   };
 
-  // ── PULSANTI IN ALTO (pausa + audio) ──────────────
+  // ── PULSANTI IN ALTO (pausa + audio; fullscreen rosso in game.js) ──
   const muteBtn = $('btn-sound'), pauseBtn = $('btn-pause');
   function paintMute() {
     muteBtn.setAttribute('aria-pressed', String(!PP.muted));
@@ -307,6 +307,7 @@
     ensureAudio();
     const onButton = e.target && e.target.tagName === 'BUTTON';
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+      if (e.code === 'Escape' && (document.fullscreenElement || document.webkitFullscreenElement)) return; // Esc esce dal fullscreen, niente pausa
       e.preventDefault();
       if (PP.state === 'playing') PP.pause();
       else if (PP.state === 'paused') PP.resume();
