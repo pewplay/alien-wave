@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Alien Wave",
-  "description": "Shoot down a marching fleet of one-eyed aliens before it lands. Hide behind the mint shields, hit the bonus saucer. Free retro arcade shooter.",
-  "about": "Alien Wave is a classic fixed shooter set against a low striped sunset. Forty-five one-eyed aliens — antenna orbs, square crabs and dome jellies — march across the sky in five rows, stepping sideways and dropping lower each time they reach the edge, to the beat of a heavy drum. You command a mint-green cannon on the ground below, and your job is to shoot every last one of them before they land. Your score sits big at the top centre, with the wave and your remaining cannons beside it.\n\nThe aliens fight back with spinning bombs, so four mint brick shields stand between you and the fleet. They protect you, but every hit, yours or theirs, chips bricks away. The fewer aliens remain, the faster the survivors march. Now and then a pink saucer crosses the top of the screen: hit it for a mystery bonus.\n\nPlay Classic with three cannons on Easy, Normal or Hard, or try Last stand: a single cannon, a fleet that starts lower and fires more, and double points for every hit. Each cleared wave brings a new fleet that starts a little lower. On a touch screen a small floating joystick appears under your thumb to move the cannon and the round FIRE button shoots, both at once if you like. The red button at the top right switches fullscreen on and off from inside the game, in the menu too. The game follows the light or dark theme of the site, and your best score for each mode is saved in your browser.",
-  "howToPlay": "Choose Classic (three cannons, Easy, Normal or Hard) or Last stand (one cannon, double points). Move the cannon left and right and fire upwards; on phones and tablets drag the floating joystick that appears under your thumb and hold the FIRE button (or hold your finger where the cannon should go and it fires by itself). Destroy every alien to clear the wave, dodge their bombs and use the shields for cover. Score, wave and cannons are always shown big at the top centre.",
+  "seoTitle": "Alien Wave: Retro Space Shooter Online Free",
+  "description": "Alien Wave is a free retro shooter for your browser: blast a marching fleet of aliens, hide behind shields and hit the bonus saucer.",
+  "about": "Alien Wave is a classic fixed shooter set against a low striped sunset. Forty-five one-eyed aliens — antenna orbs, square crabs and dome jellies — march across the sky in five rows, stepping sideways and dropping lower each time they reach the edge, to the beat of a heavy drum. You command a mint-green cannon on the ground below, and your job is to shoot every last one of them before they land. Your score sits big at the top centre, with the wave and your remaining cannons beside it.\n\nThe aliens fight back with spinning bombs, so four mint brick shields stand between you and the fleet. They protect you, but every hit, yours or theirs, chips bricks away. The fewer aliens remain, the faster the survivors march. Now and then a pink saucer crosses the top of the screen: hit it for a mystery bonus.\n\nPlay Classic with three cannons on Easy, Normal or Hard, or try Last stand: a single cannon, a fleet that starts lower and fires more, and double points for every hit. Each cleared wave brings a new fleet that starts a little lower. On a touch screen a small floating joystick appears under your thumb to move the cannon and the round FIRE button shoots, both at once if you like. Your best score for each mode is saved in your browser.",
+  "howToPlay": "In Alien Wave you command a cannon and must shoot all 45 aliens before they land. Move left and right with the arrow keys or A and D and fire upwards with Space. On touch screens, drag the floating joystick and hold FIRE, or hold your finger where the cannon should go and it fires by itself. Aliens step sideways, drop lower at each edge and march faster as their numbers shrink. Dodge their bombs and use the shields, which chip away with every hit.\n\nDestroy every alien to clear the wave. Each new fleet starts a little lower. A pink saucer sometimes crosses the top and gives a mystery bonus when hit. Choose Classic, with three cannons on Easy, Normal or Hard, or Last stand, with one cannon, a lower and more aggressive fleet and double points.",
   "controls": [
     {
       "input": "Floating joystick (touch)",
@@ -40,10 +41,13 @@
     "Top-row aliens are worth the most points.",
     "In Last stand every hit counts double, but one bomb ends the run: stay under a shield when the fleet gets fast.",
     "Keep moving: standing still makes you an easy target.",
-    "On touch, the joystick appears where your thumb lands: small drags for small steps, full drag to dash, and you can hold FIRE with the other thumb at the same time.",
-    "On a phone, tap the red button top right for fullscreen; tap it again to come back out."
+    "On touch, the joystick appears where your thumb lands: small drags for small steps, full drag to dash, and you can hold FIRE with the other thumb at the same time."
   ],
   "faq": [
+    {
+      "question": "How do you play Alien Wave?",
+      "answer": "Move your cannon along the ground, fire upwards and clear all five rows of aliens before they reach you. Hide behind the brick shields to avoid bombs, and hit the pink saucer for extra points."
+    },
     {
       "question": "Is Alien Wave free to play?",
       "answer": "Yes. Alien Wave is free and runs in your browser on computers, tablets and phones, with no download or account."
